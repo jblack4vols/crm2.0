@@ -167,6 +167,7 @@ export const referrals = pgTable("referrals", {
   customFields: jsonb("custom_fields").$type<Record<string, string>>(),
   status: referralStatusEnum("status").notNull().default("RECEIVED"),
   valueEstimate: real("value_estimate"),
+  externalId: text("external_id"),
   deletedAt: timestamp("deleted_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -176,6 +177,7 @@ export const referrals = pgTable("referrals", {
   index("referral_date_idx").on(table.referralDate),
   index("referral_status_idx").on(table.status),
   index("referral_patient_account_idx").on(table.patientAccountNumber),
+  uniqueIndex("referral_external_id_idx").on(table.externalId),
 ]);
 
 export const tasks = pgTable("tasks", {

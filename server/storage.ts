@@ -102,8 +102,11 @@ export interface IStorage {
 
   getReferrals(physicianId?: string): Promise<Referral[]>;
   getReferralsPaginated(filters: ReferralFilters): Promise<PaginatedResult<any>>;
+  getReferralByExternalId(externalId: string): Promise<Referral | undefined>;
   createReferral(ref: InsertReferral): Promise<Referral>;
   updateReferral(id: string, data: Partial<InsertReferral>): Promise<Referral | undefined>;
+  updateReferralById(id: string, data: Record<string, any>): Promise<Referral | undefined>;
+  getPhysicianByNpi(npi: string): Promise<Physician | undefined>;
 
   getTasks(physicianId?: string): Promise<Task[]>;
   createTask(task: InsertTask): Promise<Task>;
@@ -582,6 +585,28 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(referrals.id, id), isNull(referrals.deletedAt)))
       .returning();
     return updated;
+  }
+
+  async getReferralByExternalId(externalId: string) {
+    const [found] = await db.select().from(referrals)
+      .where(and(eq(referrals.externalId, externalId), isNull(referrals.deletedAt)))
+      .limit(1);
+    return found;
+  }
+
+  async updateReferralById(id: string, data: Record<string, any>) {
+    const [updated] = await db.update(referrals)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(referrals.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getPhysicianByNpi(npi: string) {
+    const [found] = await db.select().from(physicians)
+      .where(and(eq(physicians.npi, npi), isNull(physicians.deletedAt)))
+      .limit(1);
+    return found;
   }
 
   async getTasks(physicianId?: string) {

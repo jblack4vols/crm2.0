@@ -35,7 +35,7 @@ The UI is designed to be mobile-friendly, adapting layout for smaller screens (e
 - **PostgreSQL**: Primary database, backed by Neon.
 - **Microsoft Graph API**: Used for Outlook email notifications (task assignments, reports) and SharePoint Lists synchronization (batch operations for app data).
 - **GoHighLevel**: Integrated for two-way sync to push physician contacts and pull leads.
-- **Custom API**: Provides a flexible integration point for connecting to other external software via REST.
+- **Custom API / Webhooks**: Public REST API with API key auth (`X-TRISTAR-API-KEY`). Supports structured webhook events (`referral.created`, `referral.updated`, `referral.status_changed`, `provider.created`, `provider.updated`) with `externalId`-based deduplication. Auto-links providers by NPI and locations by name.
 - **Microsoft SharePoint**: Used for syncing all application data to SharePoint Lists.
 - **node-cron**: For scheduling nightly ETL jobs and other automated tasks.
 - **ExcelJS**: Utilized for Excel (.xlsx) import functionality.
