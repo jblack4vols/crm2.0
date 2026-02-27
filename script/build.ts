@@ -58,12 +58,20 @@ const allowlist = [
 
 async function runDbPush() {
   const { execSync } = await import("child_process");
-  try {
-    execSync("npx drizzle-kit push --force", { stdio: "inherit" });
-    console.log("db:push completed");
-  } catch (e) {
-    console.warn("db:push warning:", e);
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      execSync("npx drizzle-kit push --force", { stdio: "inherit", timeout: 60000 });
+      console.log("db:push completed");
+      return;
+    } catch (e: any) {
+      console.warn(`db:push attempt ${attempt}/3 warning:`, e.message || e);
+      if (attempt < 3) {
+        console.log("Retrying in 3 seconds...");
+        await new Promise(r => setTimeout(r, 3000));
+      }
+    }
   }
+  console.warn("db:push failed after 3 attempts, continuing build (schema may already be synced)");
 }
 
 async function recreateTrgmIndexes() {
